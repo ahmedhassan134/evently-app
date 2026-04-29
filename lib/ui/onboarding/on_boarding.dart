@@ -162,7 +162,7 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                     "get_started") {
                   Navigator.of(
                     context,
-                  ).pushReplacementNamed(AppRoutes.homeScreen);
+                  ).pushReplacementNamed(AppRoutes.loginScreen);
                 }
               },
               foregroundColor: Colors.white,

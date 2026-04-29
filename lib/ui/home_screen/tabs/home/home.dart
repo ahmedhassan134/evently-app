@@ -1,8 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:evenly/core/utiles/app_colors.dart';
+import 'package:evenly/core/utiles/firebase/firebase_utils.dart';
+import 'package:evenly/core/utiles/models/event.dart';
 import 'package:evenly/core/utiles/size_config.dart';
 import 'package:evenly/core/utiles/text_style.dart';
 import 'package:evenly/l10n/app_localizations.dart';
+import 'package:evenly/providers/event_provider.dart';
 import 'package:evenly/providers/language_provider.dart';
 import 'package:evenly/providers/theme_provider.dart';
 import 'package:evenly/ui/home_screen/widgets/show_item_tab.dart';
@@ -17,11 +20,23 @@ class Home extends StatefulWidget {
   State<Home> createState() => _HomeState();
 }
 
+
 class _HomeState extends State<Home> {
   int cIndex = 0;
-
+late EventProvider eventProvider;
   @override
+  void initState() {
+    super.initState(); // Required as the first line
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // It is safe to use context here
+     eventProvider.getData();
+    });
+
+  }
+  @override
+
   Widget build(BuildContext context) {
+
     List<String> eventNameList = [
       AppLocalizations.of(context)!.all,
       AppLocalizations.of(context)!.sport,
@@ -33,6 +48,7 @@ class _HomeState extends State<Home> {
 
     ThemeProvider themeProvider = Provider.of<ThemeProvider>(context);
     LanguageProvider languageProvider = Provider.of<LanguageProvider>(context);
+    eventProvider=Provider.of<EventProvider>(context);
     SizeConfig.init(context);
     return SafeArea(
       child: Padding(
@@ -120,10 +136,13 @@ class _HomeState extends State<Home> {
                       child: ListView.separated(
                       itemBuilder: (context, index) {
 
-                        return ShowItemTab();
+                        return ShowItemTab(
+                          event: eventProvider.evenList[index],
+
+                        );
                       },
                       separatorBuilder: (context, index) => Divider(),
-                      itemCount: 20)),
+                      itemCount: eventProvider.evenList.length)),
                 ],
               ),
             ),
@@ -131,4 +150,6 @@ class _HomeState extends State<Home> {
       ),
     );
   }
+
+
 }

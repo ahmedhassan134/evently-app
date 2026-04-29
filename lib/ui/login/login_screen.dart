@@ -1,11 +1,13 @@
 import 'package:evenly/core/utiles/app_assets.dart';
 import 'package:evenly/core/utiles/app_colors.dart';
 import 'package:evenly/core/utiles/app_routes.dart';
+import 'package:evenly/core/utiles/show_dialog_utils.dart';
 import 'package:evenly/core/utiles/size_config.dart';
 import 'package:evenly/core/widgets/elevated_button_widget.dart';
 import 'package:evenly/l10n/app_localizations.dart';
 import 'package:evenly/providers/theme_provider.dart';
 import 'package:evenly/ui/login/widgets/text_field.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -26,8 +28,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void initState() {
-    emailController = TextEditingController();
-    passwordController = TextEditingController();
+    emailController = TextEditingController(text: "ahmed@gmail.com");
+
+    passwordController = TextEditingController(text: "12345678");
 
     super.initState();
   }
@@ -118,14 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
               ElevatedButton(
-                onPressed: () {
-                  if (formKey.currentState!.validate()) {
-                    Navigator.pushReplacementNamed(
-                      context,
-                      AppRoutes.homeScreen,
-                    );
-                  }
-                },
+                onPressed: login,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.blueThreeColor,
                   foregroundColor: AppColors.whiteColor,
@@ -151,6 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextButton(
                     onPressed: () {
                       // todo: navigator to forgetScreen
+                      Navigator.of(context).pushNamed(AppRoutes.registerScreen);
                     },
                     child: Text(AppLocalizations.of(context)!.sign_up,style: TextStyle(
                       color: themeProvider.isDark?AppColors.blueThreeColor:Color(0xff457AED),
@@ -208,4 +205,57 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+   void login()async{
+     if (formKey.currentState!.validate()) {
+
+ShowDialogUtils.showLoading(context: context);
+       try {
+         final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+           email: emailController.text,
+           password: passwordController.text,
+         );
+         ShowDialogUtils.pop(context: context);
+
+         Navigator.pushReplacementNamed(
+           context,
+           AppRoutes.homeScreen,
+         );
+
+       }
+
+       on FirebaseAuthException catch (e) {
+
+
+
+
+
+         if (e.code == 'invalid-credential') {
+           ShowDialogUtils.pop(context: context);
+           ShowDialogUtils.showError(context: context, errorMessage: "Email or password is incorrect");
+
+
+         } else if (e.code == 'wrong-password') {
+           ShowDialogUtils.pop(context: context);
+           ShowDialogUtils.showError(context: context, errorMessage: "Wrong password provided for that user");
+
+
+         } else if (e.code == 'invalid-email') {
+           ShowDialogUtils.pop(context: context);
+           ShowDialogUtils.showError(context: context, errorMessage: "Invalid email format");
+
+
+
+         }
+
+
+       }
+       catch(e){
+         ShowDialogUtils.pop(context: context);
+         ShowDialogUtils.showError(context: context,errorMessage:e.toString());
+
+       }
+
+     }
+
+   }
 }

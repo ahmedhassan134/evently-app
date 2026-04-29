@@ -1,8 +1,11 @@
+import 'package:evenly/core/utiles/show_dialog_utils.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utiles/app_assets.dart';
 import '../../core/utiles/app_colors.dart';
+import '../../core/utiles/app_routes.dart';
 import '../../core/utiles/size_config.dart';
 import '../../core/utiles/validator.dart';
 import '../../core/widgets/elevated_button_widget.dart';
@@ -18,15 +21,18 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   late TextEditingController emailController;
+  late TextEditingController nameController;
   late TextEditingController passwordController;
   late TextEditingController confirmPasswordController;
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   @override
   void initState() {
-    emailController = TextEditingController();
-    passwordController = TextEditingController();
-    confirmPasswordController = TextEditingController();
+    nameController=TextEditingController(text: "ahmed");
+    emailController = TextEditingController(text: "ahmed@gmail.com");
+
+    passwordController = TextEditingController(text: "12345678");
+    confirmPasswordController = TextEditingController(text: "12345678");
 
     super.initState();
   }
@@ -76,6 +82,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         textInputAction: TextInputAction.next,
                         validator: AppValidator.validateName,
                         prefixIcon: Icon(Icons.person),
+                        controller: nameController,
                       ),
                       CustomTextFormField(
                         controller: emailController,
@@ -103,7 +110,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         keyboardType: TextInputType.visiblePassword,
                         textInputAction: TextInputAction.done,
                         isPassword: true,
-                        validator: AppValidator.validatePassword,
+                        validator: (text) {
+                          if(text!=passwordController.text){
+                            return "not same password";
+                          }
+
+                        },
                         prefixIcon: Icon(Icons.lock),
                       ),
                     ],
@@ -111,9 +123,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
 
                 ElevatedButton(
-                  onPressed: () {
-
-                  },
+                  onPressed: register,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.blueThreeColor,
                     foregroundColor: AppColors.whiteColor,
@@ -134,6 +144,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     TextButton(
                       onPressed: () {
                         // todo: navigator to forgetScreen
+                        Navigator.of(context).pushNamed(AppRoutes.loginScreen);
                       },
                       child: Text(AppLocalizations.of(context)!.login,style: TextStyle(
                           color: themeProvider.isDark?AppColors.blueThreeColor:Color(0xff457AED),
@@ -187,5 +198,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
       ),
     );
+  }
+  void register()async{
+    if (formKey.currentState!.validate()) {
+      ShowDialogUtils.showLoading(context: context);
+      try {
+        final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email:emailController.text,
+          password: passwordController.text,
+        );
+        ShowDialogUtils.pop(context: context);
+        ShowDialogUtils.showError(context: context, errorMessage: "succes");
+
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'weak-password') {
+          ShowDialogUtils.pop(context: context);
+          ShowDialogUtils.showError(context: context, errorMessage: "The password provided is too weak");
+
+        } else if (e.code == 'email-already-in-use') {
+          ShowDialogUtils.pop(context: context);
+          ShowDialogUtils.showError(context: context, errorMessage: "The account already exists for that email.");
+
+        }
+      } catch (e) {
+        ShowDialogUtils.pop(context: context);
+        ShowDialogUtils.showError(context: context, errorMessage: e.toString());
+      }
+    }
   }
 }

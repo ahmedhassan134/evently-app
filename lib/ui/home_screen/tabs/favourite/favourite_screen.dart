@@ -42,7 +42,7 @@ class _FavouriteScreenState extends State<FavouriteScreen> {
                   child: ListView.separated(
                       itemBuilder: (context, index) {
 
-                        return ShowItemTab();
+                        return Container();
                       },
                       separatorBuilder: (context, index) => Divider(),
                       itemCount: 20)),

@@ -2,6 +2,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:evenly/core/utiles/app_routes.dart';
 import 'package:evenly/core/utiles/app_theme.dart';
+import 'package:evenly/providers/event_provider.dart';
 import 'package:evenly/providers/language_provider.dart';
 import 'package:evenly/providers/theme_provider.dart';
 import 'package:evenly/ui/forget_password/forget_password.dart';
@@ -30,6 +31,7 @@ void main() async{
     providers: [
       ChangeNotifierProvider(create: (context)=>LanguageProvider()),
       ChangeNotifierProvider(create: (context)=>ThemeProvider()),
+      ChangeNotifierProvider(create: (context) => EventProvider(),)
     ],
 
       child: MyApp()));
@@ -44,7 +46,7 @@ class MyApp extends StatelessWidget {
     ThemeProvider themeProvider=Provider.of<ThemeProvider>(context);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      initialRoute: AppRoutes.OnBoarding,
+      initialRoute: AppRoutes.loginScreen,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: Locale(languageProvider.appLanguage),
